@@ -61,10 +61,9 @@ public class Theater {
 
     public void report() {
         StringBuilder report = new StringBuilder();
+        // TreeMap keeps rows sorted A to Z; a plain groupingBy would use a HashMap with no order guarantee
         Map<Character, List<Seat>> map = seats.stream()
-                .sorted(
-                        Comparator.comparing(Seat::toString))
-                .collect(Collectors.groupingBy(Seat::row));
+                .collect(Collectors.groupingBy(Seat::row, TreeMap::new, Collectors.toList()));
 
 
 
