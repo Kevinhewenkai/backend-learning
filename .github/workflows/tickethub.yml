@@ -1,0 +1,31 @@
+name: ticketHub
+
+on:
+  pull_request:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    defaults:
+      run:
+        working-directory: tickethub
+    steps:
+      - name: Checkout repository (SHA-256 repo)
+        working-directory: .          # tickethub/ doesn't exist until after checkout
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          git init --object-format=sha256 .
+          git remote add origin "https://github.com/${{ github.repository }}"
+          AUTH=$(printf 'x-access-token:%s' "$TOKEN" | base64 -w0)   # -w0: no line wrapping, a newline breaks the header
+          git -c http.extraheader="Authorization: basic $AUTH" fetch --depth=1 origin "${{ github.ref }}"
+          git checkout FETCH_HEAD
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          java-version: '21'
+          distribution: 'temurin'
+          cache: 'maven'
+      - name: Build and test with Maven
+        run: mvn --batch-mode --update-snapshots verify
