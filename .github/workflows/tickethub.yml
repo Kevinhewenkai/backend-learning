@@ -1,7 +1,9 @@
 name: ticketHub
 
 on:
-  pull_request:
+  pull_request:          # every PR: one check per push to the PR branch
+  push:
+    branches: [ main ]   # only after merging, so PR branches don't run twice
 
 jobs:
   check:
