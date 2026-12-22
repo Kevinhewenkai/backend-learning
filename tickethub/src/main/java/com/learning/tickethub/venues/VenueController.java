@@ -1,5 +1,6 @@
 package com.learning.tickethub.venues;
 
+import com.learning.tickethub.venues.dtos.GetVenueResponse;
 import com.learning.tickethub.venues.dtos.PostVenueRequest;
 import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
@@ -18,22 +19,27 @@ public class VenueController {
     }
 
     @GetMapping("/{id}")
-    ResponseEntity<Venue> getVenue(@PathVariable UUID id) {
+    ResponseEntity<GetVenueResponse> getVenue(@PathVariable UUID id) {
         return venueService.getVenue(id)
+                .map(GetVenueResponse::from)
                 .map(ResponseEntity::ok)
                 .orElse(ResponseEntity.notFound().build());
     }
 
     @GetMapping
-    ResponseEntity<List<Venue>> listVenues() {
-        List<Venue> list = venueService.listVenues();
-        if (list.isEmpty()) return ResponseEntity.notFound().build();
-
-        return ResponseEntity.ok(list);
+    List<GetVenueResponse> listVenues() {
+        return venueService.listVenues().stream()
+                .map(GetVenueResponse::from)
+                .toList();
     }
 
     @PostMapping
-    ResponseEntity<Venue> createVenue(@Valid  @RequestBody PostVenueRequest body) {
-        return ResponseEntity.status(201).body(venueService.createVenue(body));
+    ResponseEntity<GetVenueResponse> createVenue(@Valid @RequestBody PostVenueRequest body) {
+        GetVenueResponse responseBody = GetVenueResponse.from(venueService.createVenue(body));
+        return
+                ResponseEntity
+                        .status(201)
+                        .header("location", "/venues/"+responseBody.id())
+                        .body(responseBody);
     }
 }

@@ -11,14 +11,14 @@ import java.util.concurrent.ConcurrentHashMap;
 
 @Service
 public class VenueService {
-    Map<UUID, Venue> map;
+    private IVenue venueEntity;
 
-    public VenueService() {
-        this.map = new ConcurrentHashMap<>();
+    public VenueService(IVenue venueEntity) {
+        this.venueEntity = venueEntity;
     }
 
     public Optional<Venue> getVenue(UUID id) {
-        return Optional.ofNullable(map.get(id));
+        return venueEntity.get(id);
     }
 
     public Venue createVenue(PostVenueRequest request) {
@@ -29,11 +29,11 @@ public class VenueService {
                 .capacity(request.capacity())
                 .city(request.city())
                 .build();
-        map.put(id, venue);
+        venueEntity.put(id, venue);
         return venue;
     }
 
     public List<Venue> listVenues() {
-        return this.map.values().stream().toList();
+        return venueEntity.list();
     }
 }

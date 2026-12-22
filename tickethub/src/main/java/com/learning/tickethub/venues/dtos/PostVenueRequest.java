@@ -8,6 +8,6 @@ import jakarta.validation.constraints.Size;
 public record PostVenueRequest(
         @Size(max = 50) @NotBlank String name,
         @Size(max = 50) @NotBlank String city,
-        @Min(0) @NotNull Integer capacity
+        @Min(1) @NotNull Integer capacity
 ) {
 }
