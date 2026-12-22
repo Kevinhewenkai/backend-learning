@@ -4,21 +4,19 @@ import com.learning.tickethub.venues.dtos.PostVenueRequest;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
-import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
-import java.util.concurrent.ConcurrentHashMap;
 
 @Service
 public class VenueService {
-    private IVenue venueEntity;
+    private final VenueRepository repository;
 
-    public VenueService(IVenue venueEntity) {
-        this.venueEntity = venueEntity;
+    public VenueService(VenueRepository repository) {
+        this.repository = repository;
     }
 
     public Optional<Venue> getVenue(UUID id) {
-        return venueEntity.get(id);
+        return repository.get(id);
     }
 
     public Venue createVenue(PostVenueRequest request) {
@@ -29,11 +27,11 @@ public class VenueService {
                 .capacity(request.capacity())
                 .city(request.city())
                 .build();
-        venueEntity.put(id, venue);
+        repository.put(id, venue);
         return venue;
     }
 
     public List<Venue> listVenues() {
-        return venueEntity.list();
+        return repository.list();
     }
 }

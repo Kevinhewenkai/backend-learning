@@ -9,11 +9,11 @@ import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
 @Component
-public class VenueEntity implements IVenue{
-    Map<UUID, Venue> map;
+public class InMemoryVenueRepository implements VenueRepository {
+    private final Map<UUID, Venue> map;
 
 
-    public VenueEntity() {
+    public InMemoryVenueRepository() {
         map = new ConcurrentHashMap<>();
     }
 
