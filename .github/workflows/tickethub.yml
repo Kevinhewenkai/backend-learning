@@ -2,7 +2,6 @@ name: ticketHub
 
 on:
   pull_request:
-    paths: [ "tickethub/**" ]
 
 jobs:
   check:
@@ -22,6 +21,3 @@ jobs:
           cache: 'maven'
       - name: Build and test with Maven
         run: mvn --batch-mode --update-snapshots verify
-
-on:
-  pull_request:
