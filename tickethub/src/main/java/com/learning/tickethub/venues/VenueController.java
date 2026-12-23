@@ -2,6 +2,7 @@ package com.learning.tickethub.venues;
 
 import com.learning.tickethub.venues.dtos.GetVenueResponse;
 import com.learning.tickethub.venues.dtos.PostVenueRequest;
+import com.learning.tickethub.venues.exceptions.UnknownVenueException;
 import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -23,7 +24,7 @@ public class VenueController {
         return venueService.getVenue(id)
                 .map(GetVenueResponse::from)
                 .map(ResponseEntity::ok)
-                .orElse(ResponseEntity.notFound().build());
+                .orElseThrow(() -> new UnknownVenueException(id));
     }
 
     @GetMapping
@@ -39,7 +40,7 @@ public class VenueController {
         return
                 ResponseEntity
                         .status(201)
-                        .header("location", "/venues/"+responseBody.id())
+                        .header("location", "/venues/" + responseBody.id())
                         .body(responseBody);
     }
 }

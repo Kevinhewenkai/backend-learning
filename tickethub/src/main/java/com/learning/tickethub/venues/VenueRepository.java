@@ -10,4 +10,6 @@ public interface VenueRepository {
     List<Venue> list();
 
     void put(UUID id, Venue v);
+
+    boolean isDuplicate(Venue v);
 }
