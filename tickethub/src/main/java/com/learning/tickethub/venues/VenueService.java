@@ -3,7 +3,6 @@ package com.learning.tickethub.venues;
 import com.learning.tickethub.venues.dtos.PostVenueRequest;
 import com.learning.tickethub.venues.exceptions.AboveMaximumCapabilityException;
 import com.learning.tickethub.venues.exceptions.DuplicateVenueException;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -15,9 +14,9 @@ public class VenueService {
     private final VenueRepository repository;
     private final int maxCapability;
 
-    public VenueService(VenueRepository repository, @Value("${tickethub.venue.max-capability:200000}") int maxCapability) {
+    public VenueService(VenueRepository repository, VenueProperties properties) {
         this.repository = repository;
-        this.maxCapability = maxCapability;
+        this.maxCapability = properties.maxCapability();
     }
 
     public Optional<Venue> getVenue(UUID id) {

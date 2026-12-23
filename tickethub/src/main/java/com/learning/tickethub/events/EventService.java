@@ -6,7 +6,6 @@ import com.learning.tickethub.events.exceptions.ExceedVenueCapacityException;
 import com.learning.tickethub.events.exceptions.UnknownEventException;
 import com.learning.tickethub.venues.VenueRepository;
 import com.learning.tickethub.venues.exceptions.UnknownVenueException;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
 import java.time.Clock;
@@ -26,11 +25,11 @@ public class EventService {
             EventRepository eventRepository,
             VenueRepository venueRepository,
             Clock clock,
-            @Value("${tickethub.event.period:1d}") Duration period) {
+            EventProperties properties) {
         this.eventRepository = eventRepository;
         this.venueRepository = venueRepository;
         this.clock = clock;
-        this.period = period;
+        this.period = properties.period();
     }
 
 
