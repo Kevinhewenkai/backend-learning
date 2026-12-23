@@ -1,5 +1,6 @@
 package com.learning.tickethub.venues;
 
+import com.learning.tickethub.venues.exceptions.AboveMaximumCapabilityException;
 import com.learning.tickethub.venues.exceptions.DuplicateVenueException;
 import com.learning.tickethub.venues.exceptions.UnknownVenueException;
 import org.springframework.core.Ordered;
@@ -24,5 +25,10 @@ public class VenueExceptionHandler {
         var p = ProblemDetail.forStatusAndDetail(HttpStatus.NOT_FOUND, e.getMessage());
         p.setTitle("Unknown venue");
         return p;
+    }
+
+    @ExceptionHandler(AboveMaximumCapabilityException.class)
+    ProblemDetail onAboveMaximumCapability(Exception e) {
+        return ProblemDetail.forStatusAndDetail(HttpStatus.CONFLICT, e.getMessage());
     }
 }
