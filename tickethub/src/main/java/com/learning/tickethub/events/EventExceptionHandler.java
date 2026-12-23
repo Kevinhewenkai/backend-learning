@@ -1,5 +1,6 @@
 package com.learning.tickethub.events;
 
+import com.learning.tickethub.events.exceptions.EventStartTimeWithOneDayException;
 import com.learning.tickethub.events.exceptions.ExceedVenueCapacityException;
 import com.learning.tickethub.events.exceptions.UnknownEventException;
 import org.springframework.core.annotation.Order;
@@ -14,11 +15,16 @@ public class EventExceptionHandler {
 
     @ExceptionHandler(ExceedVenueCapacityException.class)
     ProblemDetail onExceed(Exception e) {
-        return ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST, e.getMessage());
+        return ProblemDetail.forStatusAndDetail(HttpStatus.CONFLICT, e.getMessage());
     }
 
     @ExceptionHandler(UnknownEventException.class)
     ProblemDetail onUnknown(Exception e) {
         return ProblemDetail.forStatusAndDetail(HttpStatus.NOT_FOUND, e.getMessage());
+    }
+
+    @ExceptionHandler(EventStartTimeWithOneDayException.class)
+    ProblemDetail onStartTimeConflicts(Exception e) {
+        return ProblemDetail.forStatusAndDetail(HttpStatus.CONFLICT, e.getMessage());
     }
 }

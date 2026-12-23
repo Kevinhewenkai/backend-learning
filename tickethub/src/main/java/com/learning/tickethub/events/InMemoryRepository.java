@@ -10,7 +10,7 @@ import java.util.concurrent.ConcurrentHashMap;
 
 @Component
 public class InMemoryRepository implements EventRepository {
-    Map<UUID, Event> map;
+    private final Map<UUID, Event> map;
 
     public InMemoryRepository() {
         this.map = new ConcurrentHashMap<>();

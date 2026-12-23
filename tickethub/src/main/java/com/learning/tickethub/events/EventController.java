@@ -3,6 +3,7 @@ package com.learning.tickethub.events;
 import com.learning.tickethub.events.dto.CreateEventRequest;
 import com.learning.tickethub.events.dto.GetEventResponse;
 import jakarta.validation.Valid;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -18,8 +19,12 @@ public class EventController {
     }
 
     @PostMapping
-    GetEventResponse createEvent(@RequestBody @Valid CreateEventRequest request) {
-        return GetEventResponse.from(eventService.createEvent(request));
+    ResponseEntity<GetEventResponse> createEvent(@RequestBody @Valid CreateEventRequest request) {
+        GetEventResponse responseBody = GetEventResponse.from(eventService.createEvent(request));
+        return ResponseEntity
+                .status(201)
+                .header("Location", "/events/" + responseBody.eventId())
+                .body(responseBody);
     }
 
     @GetMapping("/{id}")
