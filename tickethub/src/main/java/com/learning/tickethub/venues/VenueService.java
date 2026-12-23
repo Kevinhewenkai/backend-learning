@@ -21,19 +21,17 @@ public class VenueService {
     }
 
     public Venue createVenue(PostVenueRequest request) {
-        UUID id = UUID.randomUUID();
         Venue venue = Venue.builder()
-                .id(id)
+                .id(UUID.randomUUID())
                 .name(request.name())
                 .capacity(request.capacity())
                 .city(request.city())
                 .build();
 
-        if (repository.isDuplicate(venue)) {
+        if (!repository.addIfAbsent(venue)) {
             throw new DuplicateVenueException(request.name(), request.city());
         }
 
-        repository.put(id, venue);
         return venue;
     }
 

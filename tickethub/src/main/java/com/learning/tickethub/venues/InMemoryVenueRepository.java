@@ -8,12 +8,12 @@ import java.util.concurrent.ConcurrentHashMap;
 @Component
 public class InMemoryVenueRepository implements VenueRepository {
     private final Map<UUID, Venue> map;
-    private final Set<VenuePosition> set;
+    private final Set<VenueKey> keys;
 
 
     public InMemoryVenueRepository() {
         map = new ConcurrentHashMap<>();
-        set = ConcurrentHashMap.newKeySet();
+        keys = ConcurrentHashMap.newKeySet();
     }
 
     public Optional<Venue> get(UUID id) {
@@ -24,13 +24,13 @@ public class InMemoryVenueRepository implements VenueRepository {
         return map.values().stream().toList();
     }
 
-    public void put(UUID id, Venue v) {
-        map.put(id, v);
-        set.add(VenuePosition.from(v));
-    }
-
     @Override
-    public boolean isDuplicate(Venue v) {
-        return set.contains(VenuePosition.from(v));
+    public boolean addIfAbsent(Venue v) {
+        // add() checks and claims the key in one step, so only one of many identical requests gets true
+        if (!keys.add(VenueKey.from(v))) {
+            return false;
+        }
+        map.put(v.id(), v);
+        return true;
     }
 }
