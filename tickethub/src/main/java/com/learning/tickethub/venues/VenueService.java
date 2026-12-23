@@ -1,6 +1,7 @@
 package com.learning.tickethub.venues;
 
 import com.learning.tickethub.venues.dtos.PostVenueRequest;
+import com.learning.tickethub.venues.exceptions.DuplicateVenueException;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -20,14 +21,17 @@ public class VenueService {
     }
 
     public Venue createVenue(PostVenueRequest request) {
-        UUID id = UUID.randomUUID();
         Venue venue = Venue.builder()
-                .id(id)
+                .id(UUID.randomUUID())
                 .name(request.name())
                 .capacity(request.capacity())
                 .city(request.city())
                 .build();
-        repository.put(id, venue);
+
+        if (!repository.addIfAbsent(venue)) {
+            throw new DuplicateVenueException(request.name(), request.city());
+        }
+
         return venue;
     }
 

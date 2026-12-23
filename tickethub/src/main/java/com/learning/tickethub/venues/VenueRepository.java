@@ -9,5 +9,11 @@ public interface VenueRepository {
 
     List<Venue> list();
 
-    void put(UUID id, Venue v);
+    /**
+     * Saves the venue unless one with the same name and city exists.
+     * Checking and saving are one atomic step.
+     *
+     * @return true if it was saved, false if the name and city were already taken
+     */
+    boolean addIfAbsent(Venue v);
 }
