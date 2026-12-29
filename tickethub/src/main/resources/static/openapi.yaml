@@ -1,0 +1,237 @@
+openapi: 3.1.1
+info:
+  title: TicketHub API
+  version: 1.0.0                 # the version of this document, not of OpenAPI
+servers:
+  - url: http://localhost:8080   # where the API can be reached
+security: [ ]                     # no login yet, and we say so on purpose. Module 6 changes this
+tags:                            # groups operations in Swagger UI and generated clients
+  - name: Events
+    description: Events held at a venue
+  - name: Venues
+    description: Places where events are held
+paths:
+  /events: # a URL
+    post: # one operation on it
+      tags: [ Events ]
+      operationId: createEvent   # becomes the function name in generated clients
+      summary: Create an event
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/NewEventRequest"     # defined once, below
+      responses:
+        "201":
+          description: The event was created
+          headers:
+            Location:
+              $ref: "#/components/headers/Location"            # shared by every create endpoint
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Event"
+        "400":
+          $ref: "#/components/responses/BadRequest"            # errors are part of the contract
+        "404":
+          description: The venue does not exist
+          $ref: "#/components/responses/Problem"
+        "409":
+          description: >
+            The event capacity is larger than the venue capacity,
+            or the event starts too soon (less than `tickethub.event.period`, 1 day by default, from now)
+          $ref: "#/components/responses/Problem"
+    get:
+      tags: [ Events ]
+      operationId: listEvents
+      summary: List all events
+      responses:
+        "200":
+          description: All events
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Event"
+  /events/{eventId}:
+    get:
+      tags: [ Events ]
+      operationId: getEvent
+      summary: Get one event
+      parameters:
+        - name: eventId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        "200":
+          description: The event
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Event"
+        "404":
+          description: No event with this id, or the id is not a valid UUID
+          $ref: "#/components/responses/Problem"
+  /venues:
+    post:
+      tags: [ Venues ]
+      operationId: createVenue
+      summary: Create a venue
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/NewVenueRequest"
+      responses:
+        "201":
+          description: The venue was created
+          headers:
+            Location:
+              $ref: "#/components/headers/Location"            # the same shared header as POST /events
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Venue"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "409":
+          description: >
+            A venue with the same name and city already exists,
+            or the capacity is above `tickethub.venue.max-capability` (200000 by default)
+          $ref: "#/components/responses/Problem"
+    get:
+      tags: [ Venues ]
+      operationId: listVenues
+      summary: List all venues
+      responses:
+        "200":
+          description: All venues
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Venue"
+  /venues/{venueId}:
+    get:
+      tags: [ Venues ]
+      operationId: getVenue
+      summary: Get one venue
+      parameters:
+        - name: venueId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        "200":
+          description: The venue
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Venue"
+        "404":
+          description: No venue with this id, or the id is not a valid UUID
+          $ref: "#/components/responses/Problem"
+components:
+  schemas:
+    NewEventRequest:
+      type: object
+      required: [ title, startsAt, endsAt, capacity, venueId ]   # everything not listed here is optional
+      properties:
+        title: { type: string, minLength: 1, maxLength: 50, examples: [ "event1" ] }
+        startsAt:
+          type: string
+          format: date-time
+          description: Must be at least `tickethub.event.period` (1 day by default) from now
+          examples: [ "2026-12-27T05:14:00Z" ]
+        endsAt:
+          type: string
+          format: date-time
+          description: Must be after startsAt
+          examples: [ "2026-12-27T08:14:00Z" ]
+        capacity:
+          type: integer
+          minimum: 1
+          description: Cannot be larger than the venue capacity
+        venueId: { type: string, format: uuid, examples: [ "123e4567-e89b-12d3-a456-426614174000" ] }
+    Event:
+      type: object
+      required: [ eventId, title, startsAt, endsAt, capacity, venueId ]
+      properties:
+        eventId: { type: string, format: uuid, examples: [ "123e4567-e89b-12d3-a456-426614174000" ] }
+        title: { type: string, examples: [ "event1" ] }
+        startsAt: { type: string, format: date-time, examples: [ "2026-12-27T05:14:00Z" ] }
+        endsAt: { type: string, format: date-time, examples: [ "2026-12-27T08:14:00Z" ] }
+        capacity: { type: integer }
+        venueId: { type: string, format: uuid, examples: [ "123e4567-e89b-12d3-a456-426614174000" ] }
+    NewVenueRequest:
+      type: object
+      required: [ name, city, capacity ]
+      properties:
+        name: { type: string, minLength: 1, maxLength: 50, examples: [ "Spark Arena" ] }
+        city: { type: string, minLength: 1, maxLength: 50, examples: [ "Auckland" ] }
+        capacity:
+          type: integer
+          minimum: 1
+          description: >
+            Above `tickethub.venue.max-capability` (200000 by default) is rejected with 409, not 400,
+            because the limit is configuration checked by the service, not a fixed validation rule
+          examples: [ 12000 ]
+    Venue:
+      type: object
+      required: [ id, name, city, capacity ]
+      properties:
+        id: { type: string, format: uuid, examples: [ "123e4567-e89b-12d3-a456-426614174000" ] }
+        name: { type: string, examples: [ "Spark Arena" ] }
+        city: { type: string, examples: [ "Auckland" ] }
+        capacity: { type: integer, examples: [ 12000 ] }
+    Problem:                     # the shape of Spring's ProblemDetail (RFC 9457)
+      type: object
+      required: [ title, status, detail ]
+      properties:
+        type: { type: string, format: uri-reference, examples: [ "about:blank" ] }
+        title: { type: string, examples: [ "Not Found" ] }
+        status: { type: integer, examples: [ 404 ] }
+        detail: { type: string }
+        instance: { type: string, format: uri-reference, examples: [ "/events" ] }
+    InvalidBody:                 # a Problem plus one message per invalid field (see ApiExceptionHandler)
+      allOf:
+        - $ref: "#/components/schemas/Problem"
+        - type: object
+          required: [ errors ]
+          properties:
+            errors:
+              type: object
+              description: Field name to validation message
+              additionalProperties: { type: string }
+              examples:
+                - title: must not be blank
+                  endAfterStart: End day must after start day
+  headers:
+    Location:
+      description: URL of the newly created resource
+      schema:
+        type: string
+        format: uri-reference    # relative, e.g. /events/{id} or /venues/{id}
+      examples:
+        event:
+          value: /events/123e4567-e89b-12d3-a456-426614174000
+        venue:
+          value: /venues/123e4567-e89b-12d3-a456-426614174000
+  responses:
+    BadRequest:
+      description: The request body is not valid
+      content:
+        application/problem+json:
+          schema:
+            $ref: "#/components/schemas/InvalidBody"
+    Problem:
+      description: A general error
+      content:
+        application/problem+json:
+          schema:
+            $ref: "#/components/schemas/Problem"
